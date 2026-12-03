@@ -97,7 +97,7 @@ footer{background:var(--ink);padding:44px 0;color:var(--mut);font-size:.9rem}foo
 #cnt{position:absolute;top:26px;left:20px;z-index:5;font:700 1rem var(--d);letter-spacing:.1em}
 .nv{position:absolute;right:14px;top:50%;z-index:5;display:none;gap:12px;transform:translateY(-50%);flex-direction:column}@media(hover:hover) and (min-width:800px){.nv{display:flex}}.nv button{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);background:rgba(21,12,20,.75);color:var(--fg);cursor:pointer;font-size:1.2rem}.nv button:hover{border-color:var(--gold);color:var(--gold)}
 #inf{position:absolute;inset:auto 0 0;z-index:4;padding:50px 20px 24px;background:linear-gradient(0deg,rgba(14,7,13,.96) 40%,transparent);display:flex;gap:18px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}#inf>div{max-width:560px}#inf small{color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;font-weight:700}#inf h3{font-size:1.7rem;margin-top:4px}#inf p{color:var(--mut);font-size:.92rem}
-@media(max-width:600px){#inf .btn{width:100%}#st{padding-bottom:210px}}
+@media(max-width:600px){#inf .btn{width:100%}#st{padding-bottom:255px}}
 #tip{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);display:none;flex-direction:column;align-items:center;gap:14px;background:rgba(21,12,20,.88);border:1px solid var(--gold);border-radius:24px;padding:26px 30px;text-align:center;pointer-events:none;font-weight:700;max-width:78vw}
 #tip.sh{display:flex;animation:tp 4.8s forwards}@keyframes tp{0%{opacity:0;scale:.9}10%,85%{opacity:1;scale:1}100%{opacity:0}}
 #tip i{width:26px;height:26px;border-left:4px solid var(--gold);border-top:4px solid var(--gold);transform:rotate(45deg);animation:sw 1.3s var(--ez) infinite}@keyframes sw{0%{transform:translateY(22px) rotate(45deg);opacity:0}50%{opacity:1}100%{transform:translateY(-14px) rotate(45deg);opacity:0}}
@@ -168,6 +168,12 @@ footer{position:relative;z-index:1}
 .rv{transform:none!important;transition:opacity .45s ease}
 .sc img.sh{transform:scale(1.25)}
 #st iframe.v{width:min(100%,calc((100svh - 250px)*.5625));height:100%;aspect-ratio:auto}
+/* ===== Correctifs lecteur tactile & superposition ===== */
+#lb,#st{touch-action:none;overscroll-behavior:contain}
+#inf{pointer-events:none}#inf>*{pointer-events:auto}
+/* Couche transparente au-dessus de la vidéo YouTube : capte le glissement (l'iframe garde sinon tous les gestes) */
+#sw{position:absolute;z-index:3;display:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+#lb.yt #sw{display:block}
 </style>
 </head>
 <body>
@@ -233,7 +239,7 @@ footer{position:relative;z-index:1}
 <footer><div class="wrap"><img src="assets/img/kiko-creart-original-blanc.webp" alt="Kiko Cré'art" loading="lazy"><span>© <span id="yr"></span> Kiko Cré'art · Chaque projet est une histoire à raconter.</span><a class="btn p" id="fe" href="mailto:kikocreart@gmail.com">kikocreart@gmail.com</a></div></footer>
 
 <div id="lb" role="dialog" aria-modal="true" aria-label="Lecteur de créations" hidden>
-<div id="st"></div><span id="cnt"></span><button class="x" aria-label="Fermer (Échap)">✕</button>
+<div id="st"></div><div id="sw" aria-hidden="true"></div><span id="cnt"></span><button class="x" aria-label="Fermer (Échap)">✕</button>
 <div class="nv"><button data-d="-1" aria-label="Précédent">↑</button><button data-d="1" aria-label="Suivant">↓</button></div>
 <div id="lkw"><button id="lk" aria-pressed="false" aria-label="J'aime"><svg viewBox="0 0 24 24"><use href="#s-heart"/></svg></button><b id="lkn">1 000</b><span id="lkh">Cliquez pour aimer</span><button id="shb" aria-label="Partager"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button></div>
 <span id="tst" role="status" hidden></span>
@@ -307,6 +313,7 @@ const MARQUEE=['Production audiovisuelle','Reportage','Identité visuelle','Comm
 
 const $=(s,r=document)=>r.querySelector(s),E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let cur=null,idx=0,trig=null,busy=0,tipDone=0,hlsReq=0,closeT=0,lastScroll=0;
 const thumb=i=>i.type==='img'?P+'t/'+i.src+'.webp':i.type==='mp4'?P+i.src+'-poster.webp':'https://i.ytimg.com/vi/'+i.yt+'/'+(i.short?'hqdefault':'maxresdefault')+'.jpg';
 function vf(i){const v=E('video');v.muted=v.playsInline=true;v.preload='metadata';v.src=i.dataset.v+'#t=1.5';v.setAttribute('aria-hidden','true');i.replaceWith(v)}
 const slug=(d,i)=>'video-'+d.id+'-'+i.id;
@@ -350,17 +357,17 @@ sizeRain();addEventListener('resize',sizeRain);
 // Apparition au défilement, barre de progression, mots de l'engagement
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 const eq=$('#engq');eq.innerHTML=eq.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const ws=[...eq.children];
-let hoff=0,lastScroll=0,engVis=1;new IntersectionObserver(e=>engVis=e[0].isIntersecting,{rootMargin:'120px'}).observe(eq);
+let hoff=0,engVis=1;new IntersectionObserver(e=>engVis=e[0].isIntersecting,{rootMargin:'120px'}).observe(eq);
 const onS=()=>{$('#hd').classList.toggle('s',scrollY>40);
  const hh=innerHeight;if(!RM&&scrollY<hh*1.1)$('#hero').style.setProperty('--hp',Math.min(1,scrollY/hh).toFixed(3));
  const off=scrollY>hh*1.05;if(off!==hoff){hoff=off;document.body.classList.toggle('ho',off);document.querySelectorAll('.col video').forEach(v=>{if(off)v.pause();else if(!cur&&v.src)v.play().catch(()=>{})})}
  if(!engVis)return;const r=eq.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.9-r.top)/(r.height+innerHeight*.35)));ws.forEach((w,i)=>w.classList.toggle('on',i<p*ws.length+.5))};
 let tk=0;addEventListener('scroll',()=>{lastScroll=Date.now();if(!tk){tk=1;requestAnimationFrame(()=>{tk=0;onS()})}},{passive:true});onS();
 
-// J'aime + avis (enregistrés dans le navigateur du visiteur : voir note de livraison)
+// J'aime + avis (enregistrés dans le navigateur du visiteur)
 const LS={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const liked=LS.get('kiko_likes',{});
-const baseLikes=it=>{if(it.likes!=null)return it.likes;let x=0;for(const c of it.id)x=(x*31+c.charCodeAt(0))>>>0;return Math.round(CONFIG.likesBase*.75+x%Math.round(CONFIG.likesBase*.75))}; // nombre de départ propre à chaque élément, stable d'une visite à l'autre
+const baseLikes=it=>{if(it.likes!=null)return it.likes;let x=0;for(const c of it.id)x=(x*31+c.charCodeAt(0))>>>0;return Math.round(CONFIG.likesBase*.75+x%Math.round(CONFIG.likesBase*.75))};
 function likeUI(it){const on=!!liked[it.id];$('#lk').setAttribute('aria-pressed',on);$('#lk').setAttribute('aria-label',on?'Retirer mon j\'aime':'J\'aime');$('#lkn').textContent=(baseLikes(it)+(on?1:0)).toLocaleString('fr-FR');$('#lkh').hidden=on}
 function burst(){if(RM)return;const b=$('#lk').getBoundingClientRect();for(let i=0;i<7;i++){const h=E('span','hb','<svg viewBox="0 0 24 24"><use href="#s-heart"/></svg>');h.style.cssText=`left:${b.left+b.width/2-11}px;top:${b.top}px;--x:${(Math.random()-.5)*90}px;color:${['#ff5a3c','#fbb02e','#f06a8d'][i%3]}`;document.body.append(h);setTimeout(()=>h.remove(),1100)}}
 function toggleLike(){if(!cur)return;const it=list()[idx];liked[it.id]?delete liked[it.id]:liked[it.id]=1;LS.set('kiko_likes',liked);likeUI(it);if(liked[it.id])burst()}
@@ -377,30 +384,72 @@ $('#rf').onsubmit=e=>{e.preventDefault();if(!rate){$('#rok').textContent='Choisi
 renderRev();
 
 /* ============ LECTEUR IMMERSIF ============ */
-const lb=$('#lb'),st=$('#st'),tip=$('#tip');let cur,idx,trig,busy=0,tipDone=0;
+const lb=$('#lb'),st=$('#st'),tip=$('#tip');
+const sw=$('#sw');let swT;
 const list=()=>cur.items.filter(i=>i.type!=='link');
-function openLB(d,k,t){document.body.classList.add('lbo');document.querySelectorAll('.col video').forEach(v=>v.pause());cur=d;idx=Math.max(0,list().indexOf(d.items[k]));trig=t;lb.hidden=false;requestAnimationFrame(()=>lb.classList.add('on'));
- document.querySelectorAll('body>:not(#lb)').forEach(e=>e.inert=true);document.body.style.overflow='hidden';show(1);$('.x',lb).focus();
- if(!tipDone&&list().length>1){tip.lastElementChild.textContent=matchMedia('(pointer:coarse)').matches?'Tirez vers le haut pour défiler':'Molette ou flèches ↑ ↓ pour défiler';tip.classList.remove('sh');void tip.offsetWidth;tip.classList.add('sh')}}
+function openLB(d,k,t){
+ clearTimeout(closeT);
+ document.body.classList.add('lbo');
+ document.querySelectorAll('.col video').forEach(v=>v.pause());
+ cur=d;idx=Math.max(0,list().indexOf(d.items[k]));trig=t;
+ lb.hidden=false;requestAnimationFrame(()=>lb.classList.add('on'));
+ document.querySelectorAll('body>:not(#lb)').forEach(e=>e.inert=true);
+ document.body.style.overflow='hidden';
+ show(1);$('.x',lb).focus();
+ if(!tipDone&&list().length>1){
+  tip.lastElementChild.textContent=matchMedia('(pointer:coarse)').matches?'Glissez vers le haut pour défiler':'Molette ou flèches ↑ ↓ pour défiler';
+  tip.classList.remove('sh');void tip.offsetWidth;tip.classList.add('sh');
+ }
+}
 function clear(){clearInterval(ytT);const o=$('.it:not(#ytw)',st);if(o){const v=o.querySelector('video');if(v){if(v._h)v._h.destroy();v.pause();v.removeAttribute('src');v.load()}o.remove()}}
 let ytp,ytT,ytCur;
 function ytApi(cb){if(window.YT&&YT.Player)return cb();const q=window._yq=window._yq||[];q.push(cb);if(q.length>1)return;const s=E('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s);window.onYouTubeIframeAPIReady=()=>q.splice(0).forEach(f=>f())}
-// YouTube : UN SEUL lecteur reste en place pendant toute l'ouverture de la fenêtre ; les vidéos suivantes sont chargées dedans (loadVideoById).
-// C'est ce qui permet l'enchaînement automatique même sur iPhone, qui bloque la lecture auto d'un nouveau lecteur mais pas celle d'un lecteur déjà lancé par le visiteur.
-// Passage à la suivante juste avant la fin (avant les suggestions) ; fermeture après la dernière.
 let ytLast=0;
 function ytAdv(){if(Date.now()-ytLast<1500)return;ytLast=Date.now();clearInterval(ytT);if(!go(1))close()}
 function ytSet(p,it){try{p.getIframe().className=it.short?'v':''}catch(_){}}
-function ytPlay(it,dir){ytCur=it;let w=$('#ytw');if(!w){w=E('div','it');w.id='ytw';w.innerHTML='<div id="ytb"></div>';st.prepend(w)}
+// Couche de capture : couvre la vidéo sauf les 64 px du bas (la barre de contrôle YouTube reste utilisable)
+function ytLayer(){const f=st.querySelector('iframe');if(!f||!lb.classList.contains('yt'))return;const r=f.getBoundingClientRect();if(r.width<10)return;Object.assign(sw.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:Math.max(40,r.height-64)+'px'})}
+addEventListener('resize',ytLayer);
+// Un toucher sur la vidéo = lecture / pause ; double toucher = j'aime
+sw.onclick=()=>{if(!ytp||!ytp.getPlayerState)return;try{ytp.getPlayerState()===1?ytp.pauseVideo():ytp.playVideo()}catch(_){}};
+sw.ondblclick=toggleLike;
+function ytPlay(it,dir){
+ ytCur=it;let w=$('#ytw');
+ if(!w){w=E('div','it');w.id='ytw';w.innerHTML='<div id="ytb"></div>';st.prepend(w)}
  w.className='it';void w.offsetWidth;w.className='it '+(dir<0?'d':'u');w.style.display='grid';
  if(ytp){if(ytp.loadVideoById){ytSet(ytp,it);ytp.loadVideoById(it.yt)}return}
- ytApi(()=>{if(ytp||!cur||!$('#ytb'))return;ytp=new YT.Player('ytb',{host:'https://www.youtube-nocookie.com',playerVars:{autoplay:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>{if(!ytCur)return;ytSet(e.target,ytCur);e.target.loadVideoById(ytCur.yt)},onStateChange:e=>{if(!ytCur)return;if(e.data===0)ytAdv();if(e.data===1){clearInterval(ytT);ytT=setInterval(()=>{try{const d=ytp.getDuration(),t=ytp.getCurrentTime();if(d>0&&d-t<.7)ytAdv()}catch(_){}},300)}}}})})}
+ ytApi(()=>{
+  if(ytp||!cur||!$('#ytb'))return;
+  const pv={autoplay:1,rel:0,playsinline:1,iv_load_policy:3};
+  if(location.protocol.startsWith('http'))pv.origin=location.origin;
+  ytp=new YT.Player('ytb',{
+   host:'https://www.youtube-nocookie.com',
+   videoId:it.yt,
+   playerVars:pv,
+   events:{
+    onReady:e=>{
+     if(!ytCur)return;
+     ytSet(e.target,ytCur);
+     setTimeout(ytLayer,700);
+     if(ytCur.yt!==it.yt)e.target.loadVideoById(ytCur.yt);
+     else e.target.playVideo();
+    },
+    onStateChange:e=>{
+     if(!ytCur)return;
+     if(e.data===0)ytAdv();
+     if(e.data===1){
+      clearInterval(ytT);
+      ytT=setInterval(()=>{try{const d=ytp.getDuration(),t=ytp.getCurrentTime();if(d>0&&d-t<.7)ytAdv()}catch(_){}},300);
+     }
+    }
+   }
+  });
+ });
+}
 function ytHide(){clearInterval(ytT);ytCur=null;const w=$('#ytw');if(w)w.style.display='none';if(ytp&&ytp.pauseVideo){try{ytp.pauseVideo()}catch(_){}}}
 function ytKill(){clearInterval(ytT);ytCur=null;if(ytp){try{ytp.destroy()}catch(e){}ytp=null}const w=$('#ytw');if(w)w.remove()}
-let hlsReq=0;
 const tryPlay=v=>v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
 function loadHls(cb){if(window.Hls)return cb();const s=E('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js';s.onload=()=>cb();s.onerror=()=>cb(1);document.head.append(s)}
-// Lecture façon grandes plateformes : qualité adaptée à la connexion, chargement au fur et à mesure (quelques secondes d'avance seulement)
 function startVid(v,it){const mp4=()=>{v.src=V+it.src+'.mp4';tryPlay(v)},m3=V+'hls/'+it.src+'/master.m3u8';
  if(!it.hls)return mp4();
  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=m3;return tryPlay(v)}
@@ -410,20 +459,36 @@ function show(dir){clear();const it=list()[idx],w=E('div','it '+(dir<0?'d':'u'))
  else if(it.type==='yt'){}
  else{const v=E('video');v.controls=v.autoplay=v.playsInline=true;v.preload='metadata';v.poster=P+it.src+'-poster.webp';v.setAttribute('aria-label',it.title);w.append(v);
   startVid(v,it);v.onended=()=>{if(!go(1))close()};}
- if(it.type==='yt')ytPlay(it,dir);else{ytHide();st.prepend(w)}
+ lb.classList.toggle('yt',it.type==='yt');
+ if(it.type==='yt'){sw.style.cssText='left:0;right:0;top:60px;height:50%';ytPlay(it,dir);clearTimeout(swT);swT=setTimeout(ytLayer,650)}else{ytHide();st.prepend(w)}
  $('#cnt').textContent=String(idx+1).padStart(2,'0')+' / '+String(list().length).padStart(2,'0');
  likeUI(it);$('#id').textContent=cur.t;$('#it').textContent=it.title;$('#ix').textContent=it.desc||'';
  history.replaceState(null,'','#'+slug(cur,it));
  const n=list()[idx+1];if(n&&n.type!=='yt')new Image().src=n.type==='img'?P+'t/'+n.src+'.webp':P+n.src+'-poster.webp'}
 function go(d){const n=idx+d;if(n<0||n>=list().length)return false;idx=n;tipDone=1;tip.classList.remove('sh');show(d);return true}
-function close(){document.body.classList.remove('lbo');document.querySelectorAll('.col video').forEach(v=>v.play().catch(()=>{}));clear();ytKill();tip.classList.remove('sh');lb.classList.remove('on');setTimeout(()=>{lb.hidden=true},350);document.querySelectorAll('body>:not(#lb)').forEach(e=>e.inert=false);document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search);cur=null;trig&&trig.focus()}
+function close(){
+ document.body.classList.remove('lbo');
+ document.querySelectorAll('.col video').forEach(v=>v.play().catch(()=>{}));
+ clear();ytKill();tip.classList.remove('sh');lb.classList.remove('on','yt');
+ clearTimeout(closeT);clearTimeout(swT);
+ closeT=setTimeout(()=>{if(!cur)lb.hidden=true},350);
+ document.querySelectorAll('body>:not(#lb)').forEach(e=>e.inert=false);
+ document.body.style.overflow='';
+ history.replaceState(null,'',location.pathname+location.search);
+ cur=null;trig&&trig.focus();
+}
 $('.x',lb).onclick=close;$('#ic').onclick=()=>close();lb.querySelectorAll('.nv button').forEach(b=>b.onclick=()=>go(+b.dataset.d));
 lb.addEventListener('click',e=>{if(e.target===st||e.target===lb)close()});
 addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')close();else if(e.key==='ArrowDown'||e.key==='ArrowRight')go(1);else if(e.key==='ArrowUp'||e.key==='ArrowLeft')go(-1);else if(e.key==='l'||e.key==='L')toggleLike();
  else if(e.key==='Tab'){const f=[...lb.querySelectorAll('button:not([hidden]),a,iframe,video')],a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}});
 st.addEventListener('dblclick',toggleLike);lb.addEventListener('wheel',e=>{if(busy||Math.abs(e.deltaY)<30)return;busy=1;go(e.deltaY>0?1:-1);setTimeout(()=>busy=0,700)},{passive:true});
-let y0;st.addEventListener('touchstart',e=>y0=e.touches[0].clientY,{passive:true});
-st.addEventListener('touchend',e=>{const dy=e.changedTouches[0].clientY-y0;if(Math.abs(dy)<70)return;if(dy<0)go(1);else if(!go(-1))close()});
+// Gestes tactiles : il faut un glissement franchement vertical
+let y0=null,x0=0;
+lb.addEventListener('touchstart',e=>{if(e.touches.length!==1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
+lb.addEventListener('touchcancel',()=>{y0=null},{passive:true});
+lb.addEventListener('touchend',e=>{if(y0===null)return;const t=e.changedTouches[0],dy=t.clientY-y0,dx=t.clientX-x0;y0=null;
+ if(Math.abs(dy)<50||Math.abs(dy)<Math.abs(dx)*1.2)return;
+ if(dy<0)go(1);else if(!go(-1))close()});
 // Lien profond
 (function(){const h=location.hash.slice(1);if(!h.startsWith('video-'))return;for(const d of DOMAINS){const k=d.items.findIndex(i=>slug(d,i)===h&&i.type!=='link');if(k>-1){openLB(d,k,$('#dom-'+d.id+' .stack'));return}}})();
 </script>
