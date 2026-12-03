@@ -174,6 +174,11 @@ footer{position:relative;z-index:1}
 /* Couche transparente au-dessus de la vidéo YouTube : capte le glissement (l'iframe garde sinon tous les gestes) */
 #sw{position:absolute;z-index:3;display:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 #lb.yt #sw{display:block}
+/* Flèche retour en haut : visible seulement sur le site, après l'accueil */
+#up{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:45;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--gold);background:rgba(21,12,20,.88);color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .3s,transform .3s,visibility 0s .3s,background .2s,color .2s;-webkit-tap-highlight-color:transparent}
+#up.on{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s,background .2s,color .2s}
+#up svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#up:hover{background:var(--gold);color:var(--ink)}body.lbo #up{display:none}
 /* Infos masquées pendant la lecture : elles ne réapparaissent que sur geste du visiteur */
 #lb.hu #inf{opacity:0;pointer-events:none}#lb.hu #inf>*{pointer-events:none}
 /* Indicateur de chargement pendant que la vidéo démarre */
@@ -244,6 +249,8 @@ footer{position:relative;z-index:1}
 <button class="btn p" type="submit">Envoyer sur WhatsApp</button></form></div></section>
 </main>
 <footer><div class="wrap"><img src="assets/img/kiko-creart-original-blanc.webp" alt="Kiko Cré'art" loading="lazy"><span>© <span id="yr"></span> Kiko Cré'art · Chaque projet est une histoire à raconter.</span><a class="btn p" id="fe" href="mailto:kikocreart@gmail.com">kikocreart@gmail.com</a></div></footer>
+
+<button id="up" type="button" aria-label="Retour en haut de la page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
 <div id="lb" role="dialog" aria-modal="true" aria-label="Lecteur de créations" hidden>
 <div id="st"></div><div id="sw" aria-hidden="true"></div><div id="sp" aria-hidden="true"></div><div id="pz" aria-hidden="true"><img alt=""></div><span id="cnt"></span><button class="x" aria-label="Fermer (Échap)">✕</button>
@@ -370,7 +377,8 @@ sizeRain();addEventListener('resize',sizeRain);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.rv').forEach(e=>io.observe(e));
 const eq=$('#engq');eq.innerHTML=eq.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const ws=[...eq.children];
 let hoff=0,engVis=1;new IntersectionObserver(e=>engVis=e[0].isIntersecting,{rootMargin:'120px'}).observe(eq);
-const onS=()=>{$('#hd').classList.toggle('s',scrollY>40);
+const up=$('#up');up.onclick=()=>scrollTo({top:0,behavior:RM?'auto':'smooth'});
+const onS=()=>{$('#hd').classList.toggle('s',scrollY>40);up.classList.toggle('on',scrollY>innerHeight*.95);
  const hh=innerHeight;if(!RM&&scrollY<hh*1.1)$('#hero').style.setProperty('--hp',Math.min(1,scrollY/hh).toFixed(3));
  const off=scrollY>hh*1.05;if(off!==hoff){hoff=off;document.body.classList.toggle('ho',off);document.querySelectorAll('.col video').forEach(v=>{if(off)v.pause();else if(!cur&&v.src)v.play().catch(()=>{})})}
  if(!engVis)return;const r=eq.getBoundingClientRect(),p=Math.min(1,Math.max(0,(innerHeight*.9-r.top)/(r.height+innerHeight*.35)));ws.forEach((w,i)=>w.classList.toggle('on',i<p*ws.length+.5))};
