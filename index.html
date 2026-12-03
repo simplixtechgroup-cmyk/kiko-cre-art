@@ -324,6 +324,13 @@ const DOMAINS=[
 const HERO=['sommet-de-la-jeunesse-2026-1','V:hero-a','carousel-1-03','master-class-uspo-26-1','elles-s-autonomise-lancement','final-uspo-26-1','port-de-peche-de-cotonou-1','V:hero-b','comedie-club-uspo-26-4','enfant-en-cuisine-2-1','certification-eig-2026-1','sommet-de-la-jeunesse-2026-8','V:hero-c','carousel-1-01','petit-dejeuner-des-hommes-d-affaires-du-plein-evangile-2025-1','eig-booster-2025','sortie-de-residence-trinovart-creatif-2026-1','kiko-en-action','carousel-1-05','sommet-de-la-jeunesse-2026-2'];
 const MARQUEE=['Production audiovisuelle','Reportage','Identité visuelle','Communication','Contenus digitaux'];
 /* ============ FIN DES DONNÉES ============ */
+// Classement par poids, du plus léger au plus lourd.
+// 1) dans chaque catégorie : photos d'abord (0), puis vidéos par durée croissante ; mettre 99999 pour les photos afin de les placer après les vidéos.
+// 2) entre catégories : les plus rapides à démarrer en premier (durée moyenne des vidéos ; 0 = catégorie de photos seulement).
+const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===2&&!a.some(isNaN)?a[0]*60+a[1]:9999},WT=i=>i.type==='img'?0:sec(i.dur);
+DOMAINS.forEach(d=>d.items.sort((a,b)=>WT(a)-WT(b)));
+const CW=d=>{const v=d.items.filter(i=>i.type!=='img');return v.length?v.reduce((a,i)=>a+WT(i),0)/v.length:0};
+DOMAINS.sort((a,b)=>CW(a)-CW(b));
 
 const $=(s,r=document)=>r.querySelector(s),E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -349,9 +356,6 @@ if(!RM){if(!LITE)addEventListener('load',()=>setTimeout(()=>document.querySelect
 // Savoir-faire
 $('#sf').innerHTML=DOMAINS.map((d,k)=>`<a class="row" href="#dom-${d.id}"><b>0${k+1}</b><h3>${d.t}</h3><span>${d.line}</span><i>→</i></a>`).join('');
 // Domaines : pile de cartes superposées
-// Classement par poids : le plus léger d'abord. Photos = 0 (en premier) ; vidéos classées par durée croissante. Mettre 99999 pour les photos afin de les placer après les vidéos.
-const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===2&&!a.some(isNaN)?a[0]*60+a[1]:9999},WT=i=>i.type==='img'?0:sec(i.dur);
-DOMAINS.forEach(d=>d.items.sort((a,b)=>WT(a)-WT(b)));
 const box=$('#doms');
 DOMAINS.forEach((d,k)=>{
  const L2=d.items.filter(i=>i.type!=='link'),step=Math.max(1,Math.floor(L2.length/5)),S=L2.filter((_,i)=>i%step===0).slice(0,5),n=S.length;
@@ -363,8 +367,9 @@ DOMAINS.forEach((d,k)=>{
  const op=e=>{e.stopPropagation();openLB(d,d.items.indexOf(S[top]),st)};
  st.onclick=op;st.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op(e)}};$('.btn',s).onclick=op;
  st.onmouseenter=()=>hov=1;st.onmouseleave=()=>hov=0;
- new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!hlsReq){hlsReq=1;['https://www.youtube-nocookie.com','https://i.ytimg.com'].forEach(u=>{const l=E('link');l.rel='preconnect';l.href=u;document.head.append(l)});if(!(CN&&CN.saveData))(window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:5000}):f=>setTimeout(f,3000))(()=>ytApi(()=>{}))}}).observe(st);
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!hlsReq){hlsReq=1;['https://www.youtube-nocookie.com','https://i.ytimg.com'].forEach(u=>{const l=E('link');l.rel='preconnect';l.href=u;document.head.append(l)});if(!(CN&&CN.saveData))(window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:1500}):f=>setTimeout(f,1500))(()=>ytApi(ytWarm))}}).observe(st);
  box.append(s)});
+addEventListener('load',()=>(window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:4000}):f=>setTimeout(f,2500))(()=>ytApi(ytWarm)));
 // Pluie d'éléments (cinéma, son, joie) : icônes SVG qui tombent doucement
 const IC=['play','cam','mic','clap','note','headphones','wave','photo','pixel','image','pen','chat','frame','spark','star','heart'],FL=['play','star','heart','spark','pixel'],rn=[...document.querySelectorAll('.rain')];
 const sizeRain=()=>rn.forEach(b=>b.style.setProperty('--H',b.offsetHeight+100+'px'));
@@ -435,41 +440,45 @@ addEventListener('resize',ytLayer);
 // Un toucher sur la vidéo = lecture / pause ; double toucher = j'aime
 sw.onclick=()=>{if(!ytp||!ytp.getPlayerState)return;try{ytp.getPlayerState()===1?ytp.pauseVideo():ytp.playVideo()}catch(_){}};
 sw.ondblclick=toggleLike;
-function ytFail(it,skip){clearTimeout(ytFB);lb.classList.remove('ld');if(skip){ytAdv();return}const t=$('#tst');t.innerHTML='<a href="https://youtu.be/'+it.yt+'" target="_blank" rel="noopener" style="color:inherit">Chargement lent · Ouvrir sur YouTube</a>';t.hidden=false;setTimeout(()=>t.hidden=true,7000)}
+function ytFail(it,skip){clearTimeout(ytFB);lb.classList.remove('ld');if(skip)ytAdv()}
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// Crée le lecteur (avec la vidéo it, ou à vide pour le préchauffage)
+function ytMake(it){
+ ytApi(()=>{
+  if(ytp||!$('#ytb')||(it&&!cur))return;
+  const pv={autoplay:1,rel:0,playsinline:1,iv_load_policy:3};
+  if(location.protocol.startsWith('http'))pv.origin=location.origin;
+  const o={host:'https://www.youtube-nocookie.com',playerVars:pv,events:{
+   onError:()=>{if(ytCur)ytFail(ytCur,1)},
+   onReady:e=>{
+    if(!ytCur)return;
+    ytSet(e.target,ytCur);
+    setTimeout(ytLayer,700);
+    if(!it||ytCur.yt!==it.yt)e.target.loadVideoById(ytCur.yt);
+    else e.target.playVideo();
+   },
+   onStateChange:e=>{
+    if(!ytCur)return;
+    if(e.data===0)ytAdv();
+    if(e.data===1||e.data===2||e.data===5){lb.classList.remove('ld');clearTimeout(ytFB)}
+    if(e.data===1){
+     clearInterval(ytT);
+     ytT=setInterval(()=>{try{const d=ytp.getDuration(),t=ytp.getCurrentTime();if(d>0&&d-t<.7)ytAdv()}catch(_){}},300);
+    }
+   }
+  }};
+  if(it)o.videoId=it.yt;
+  ytp=new YT.Player('ytb',o);
+ });
+}
+// Préchauffage : le lecteur YouTube (≈1 Mo) est téléchargé à l'avance, caché, pour que la première vidéo démarre vite. Ignoré sur iPhone/iPad et en économie de données.
+function ytWarm(){const c=navigator.connection;if(ytp||IOS||$('#ytw')||(c&&(c.saveData||/2g/.test(c.effectiveType))))return;const w=E('div','it');w.id='ytw';w.innerHTML='<div id="ytb"></div>';w.style.display='none';st.prepend(w);ytMake(null)}
 function ytPlay(it,dir){
- ytCur=it;clearTimeout(ytFB);ytFB=setTimeout(()=>{if(cur&&ytCur===it)ytFail(it,0)},10000);let w=$('#ytw');
+ ytCur=it;clearTimeout(ytFB);let w=$('#ytw');
  if(!w){w=E('div','it');w.id='ytw';w.innerHTML='<div id="ytb"></div>';st.prepend(w)}
  w.className='it';void w.offsetWidth;w.className='it '+(dir<0?'d':'u');w.style.display='grid';
  if(ytp){if(ytp.loadVideoById){ytSet(ytp,it);ytp.loadVideoById(it.yt)}return}
- ytApi(()=>{
-  if(ytp||!cur||!$('#ytb'))return;
-  const pv={autoplay:1,rel:0,playsinline:1,iv_load_policy:3};
-  if(location.protocol.startsWith('http'))pv.origin=location.origin;
-  ytp=new YT.Player('ytb',{
-   host:'https://www.youtube-nocookie.com',
-   videoId:it.yt,
-   playerVars:pv,
-   events:{
-    onError:()=>{if(ytCur)ytFail(ytCur,1)},
-    onReady:e=>{
-     if(!ytCur)return;
-     ytSet(e.target,ytCur);
-     setTimeout(ytLayer,700);
-     if(ytCur.yt!==it.yt)e.target.loadVideoById(ytCur.yt);
-     else e.target.playVideo();
-    },
-    onStateChange:e=>{
-     if(!ytCur)return;
-     if(e.data===0)ytAdv();
-     if(e.data===1||e.data===2||e.data===5){lb.classList.remove('ld');clearTimeout(ytFB)}
-     if(e.data===1){
-      clearInterval(ytT);
-      ytT=setInterval(()=>{try{const d=ytp.getDuration(),t=ytp.getCurrentTime();if(d>0&&d-t<.7)ytAdv()}catch(_){}},300);
-     }
-    }
-   }
-  });
- });
+ ytMake(it);
 }
 function ytHide(){clearInterval(ytT);ytCur=null;const w=$('#ytw');if(w)w.style.display='none';if(ytp&&ytp.pauseVideo){try{ytp.pauseVideo()}catch(_){}}}
 function ytStop(){clearInterval(ytT);ytCur=null;if(ytp){try{ytp.stopVideo()}catch(_){}}const w=$('#ytw');if(w)w.style.display='none'}
