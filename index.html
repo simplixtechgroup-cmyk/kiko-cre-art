@@ -17,7 +17,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#150c14">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="assets/img/favicon-512.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">
 <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/#org", "name": "Kiko Cré'art", "url": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/", "logo": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/assets/img/favicon-512.png", "image": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/assets/img/og.jpg", "description": "Structure créative spécialisée dans la communication, la production audiovisuelle et la valorisation des marques, entreprises et événements.", "email": "kikocreart@gmail.com", "telephone": "+2290161151555", "contactPoint": {"@type": "ContactPoint", "telephone": "+2290161151555", "email": "kikocreart@gmail.com", "contactType": "customer service", "availableLanguage": "fr"}, "sameAs": ["https://www.facebook.com/share/1LWPQDMPuC/", "https://www.tiktok.com/@kiko.creart", "https://www.youtube.com/@kikocreart", "https://www.instagram.com/kikocreart.61151555"]}, {"@type": "WebSite", "url": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/", "name": "Kiko Cré'art", "inLanguage": "fr", "publisher": {"@id": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/#org"}}]}</script>
 <style>
@@ -166,6 +166,8 @@ footer{position:relative;z-index:1}
 .sc{box-shadow:0 16px 28px -16px rgba(0,0,0,.65);transition:transform .9s var(--ez),opacity .6s,visibility 0s}
 .sc.h{visibility:hidden;transition:transform .9s var(--ez),opacity .6s,visibility 0s linear .9s}
 .rv{transform:none!important;transition:opacity .45s ease}
+.sc img.sh{transform:scale(1.25)}
+#st iframe.v{width:min(100%,calc((100svh - 250px)*.5625));height:100%;aspect-ratio:auto}
 </style>
 </head>
 <body>
@@ -253,13 +255,24 @@ const I=(f,t,d)=>({id:f,type:'img',src:f,title:t,desc:d||''});
 const M=(f,t,dur,d,hls)=>({id:f,type:'mp4',src:f,title:t,dur,desc:d||'',hls:!!hls}); // 5e argument = 1 : lecture adaptative (HLS) dans assets/video/hls/
 const ytId=u=>(String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/)||[,u])[1];
 // Vidéo YouTube : Y('lien complet ou identifiant','Titre','durée')
-const Y=(u,t,dur,d)=>({id:'yt-'+ytId(u),type:'yt',yt:ytId(u),title:t,dur:dur||'',desc:d||''});
+const Y=(u,t,dur,d)=>({id:'yt-'+ytId(u),type:'yt',yt:ytId(u),title:t,dur:dur||'',desc:d||'',short:/shorts\//.test(u)});
 const G=(t,names)=>names.map(n=>I(n,t));
 const DOMAINS=[
 {id:'audiovisuel',c:'#fbb02e',t:'Production audiovisuelle',line:'Films, vlogs, capsules et storytelling visuel.',
- items:[M('elles-autonomisent','Elles s\'autonomisent','3:48','',1),M('enfant-en-cuisine-4-lancement','Enfant en cuisine · Lancement','1:25','',1),M('enfant-en-cuisine-4-visite-sitatunga','Enfant en cuisine · Visite Sitatunga','1:09','',1),M('oasis-t-1','Oasis T · 1','0:17','',1),M('oasis-t-2','Oasis T · 2','0:22','',1),M('extra-delices-temoignage','Extra Délices · Témoignage','0:14','',1),{id:'sommet-jeunesse-beninoise',type:'yt',yt:'X-43Lyy3L3E',title:'Sommet de la jeunesse béninoise',dur:'',desc:''}]},
+ items:[
+  Y('https://youtu.be/oRgb4lqH0po',"Digitaliser l'Événementiel (NOLVA)",'4:35'),
+  Y('https://youtu.be/7JBJ6siyGd4',"Ogbón d'Afriq (Proverbe yoruba)",'2:45'),
+  Y('https://youtube.com/shorts/u7-8WS-2tfM','Night of Glory 2026 (Raph Sax)','0:58'),
+  Y('https://youtube.com/shorts/fue2tB07EWA','Les enfants en cuisine 4 (Refuge animalier La Sitatunga)','0:57'),
+  Y('https://youtube.com/shorts/vttYDEctVo8','Night of Glory 2026 (Jubalê)','1:55')]},
 {id:'reportage',c:'#ff5a3c',t:'Reportage et couverture médiatique',line:'Événements, conférences, cérémonies et toute initiative.',
  items:[
+  Y('https://youtu.be/t_ELrbBb1jM',"Avant-première d'« Alinkpo »",'4:05'),
+  Y('https://youtu.be/gySbdgZdpwg','À cœur ouvert... ou les mots interdits ?','4:28'),
+  Y('https://youtu.be/X-43Lyy3L3E','Sommet de la jeunesse béninoise, édition 2','5:13'),
+  Y('https://youtu.be/oWbmlkCfzpk','Iya-Alatchè','9:01'),
+  Y('https://youtu.be/h3O1g8DSJr0','2ème soirée du Festival Gangan Yalô-Gbé','5:39'),
+  Y('https://youtu.be/ceEQNybS2Kw',"Elles s'autonomisent (L'Envol)",'3:48'),
  ...G('Sommet de la jeunesse 2026',['sommet-de-la-jeunesse-2026-1','sommet-de-la-jeunesse-2026-2','sommet-de-la-jeunesse-2026-5','sommet-de-la-jeunesse-2026-6','sommet-de-la-jeunesse-2026-8','sommet-de-la-jeunesse-2026-10']),
  ...G('Master class USPO 26',['master-class-uspo-26-1','master-class-uspo-26-2','master-class-uspo-26-3','master-class-uspo-26-5']),
  ...G('Finale USPO 26',['final-uspo-26-1','final-uspo-26-2','final-uspo-26-3-avec-hermano-premier-et-belronde']),
@@ -273,15 +286,19 @@ const DOMAINS=[
 {id:'graphique',c:'#2fb8a6',t:'Création graphique et identité visuelle',line:'Affiches, visuels réseaux sociaux et supports de communication.',
  items:[1,2,3,4,5,6].map(n=>I('carousel-1-0'+n,'Carrousel réseaux sociaux · '+n)).concat([I('eig-booster-2025','EIG Booster 2025'),I('enfant-en-cuisine-2-1','Enfant en cuisine')])},
 {id:'communication',c:'#f06a8d',t:'Communication et promotion',line:'Mise en lumière des PME, des produits, des services et des événements.',
- items:[M('extra-delices-temoignage','Extra Délices · Témoignage','0:14','',1),M('oasis-t-1','Oasis T · 1','0:17','',1),M('oasis-t-2','Oasis T · 2','0:22','',1),
- // À AJOUTER : les 2 nouvelles réalisations (liens YouTube du client), par exemple :
- // Y('https://youtu.be/XXXXXXXXXXX','Titre de la réalisation','2:10'),
- // Y('https://youtu.be/YYYYYYYYYYY','Titre de la réalisation','1:45'),
- ]},
+ items:[
+  Y('https://youtube.com/shorts/yysZfWr-fGQ','Le Brunch des livrovores, 3e édition','0:43'),
+  Y('https://youtube.com/shorts/u7-8WS-2tfM','Night of Glory 2026 (Raph Sax)','0:58'),
+  Y('https://youtube.com/shorts/vttYDEctVo8','Night of Glory 2026 (Jubalê)','1:55'),
+  Y('https://youtube.com/shorts/wslr7Nna5Nw',"Mois de l'Entrepreneuriat au Bénin (NOLVA)",'0:45'),
+  Y('https://youtube.com/shorts/EFdR0KhGCao','Extra Yaourt','0:40'),
+  Y('https://youtube.com/shorts/qBjvWlrVyEc','Oasis Juice (Jus de tamarin)','0:16')]},
 {id:'contenus',c:'#6ea8ff',t:'Contenus médiatiques et digitaux',line:'Voix off, podcasts, scripts et contenus pour le numérique.',
- items:[M('presentation-carte-son','Présentation · Carte son','0:58','',1),
- // Déposer ces 4 fichiers dans assets/video/ (mêmes noms, sans espace ni accent)
- M('soiree-yalogbe','2ème soirée Yalogbé','2:01','',1),M('iya-alatche-26-mars-2026','Iya Alatche · 26 mars 2026','3:11','',1),M('mao-code','MAO CODE','1:14','',1),M('sortie-de-residence','Sortie de résidence','4:07','',1)]}
+ items:[
+  Y('https://youtube.com/shorts/swxziG2KBms','Livre ton livre, 3e édition (Grande finale 2026)','0:42'),
+  Y('https://youtube.com/shorts/_hnO2GNkGkk','Elles décryptent (Grande finale)','0:52'),
+  Y('https://youtube.com/shorts/wslr7Nna5Nw',"Mois de l'Entrepreneuriat au Bénin (NOLVA)",'0:45'),
+  Y('https://youtube.com/shorts/u7-8WS-2tfM','Night of Glory 2026 (Raph Sax)','0:58')]}
 ];
 // Collage du hero : images (nom) et extraits vidéo (V:nom). 20 éléments répartis sur 5 colonnes
 const HERO=['sommet-de-la-jeunesse-2026-1','V:hero-a','carousel-1-03','master-class-uspo-26-1','elles-s-autonomise-lancement','final-uspo-26-1','port-de-peche-de-cotonou-1','V:hero-b','comedie-club-uspo-26-4','enfant-en-cuisine-2-1','certification-eig-2026-1','sommet-de-la-jeunesse-2026-8','V:hero-c','carousel-1-01','petit-dejeuner-des-hommes-d-affaires-du-plein-evangile-2025-1','eig-booster-2025','sortie-de-residence-trinovart-creatif-2026-1','kiko-en-action','carousel-1-05','sommet-de-la-jeunesse-2026-2'];
@@ -290,7 +307,7 @@ const MARQUEE=['Production audiovisuelle','Reportage','Identité visuelle','Comm
 
 const $=(s,r=document)=>r.querySelector(s),E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const thumb=i=>i.type==='img'?P+'t/'+i.src+'.webp':i.type==='mp4'?P+i.src+'-poster.webp':'https://i.ytimg.com/vi/'+i.yt+'/hqdefault.jpg';
+const thumb=i=>i.type==='img'?P+'t/'+i.src+'.webp':i.type==='mp4'?P+i.src+'-poster.webp':'https://i.ytimg.com/vi/'+i.yt+'/'+(i.short?'hqdefault':'maxresdefault')+'.jpg';
 function vf(i){const v=E('video');v.muted=v.playsInline=true;v.preload='metadata';v.src=i.dataset.v+'#t=1.5';v.setAttribute('aria-hidden','true');i.replaceWith(v)}
 const slug=(d,i)=>'video-'+d.id+'-'+i.id;
 // Contacts
@@ -313,13 +330,13 @@ DOMAINS.forEach((d,k)=>{
  const L2=d.items.filter(i=>i.type!=='link'),step=Math.max(1,Math.floor(L2.length/5)),S=L2.filter((_,i)=>i%step===0).slice(0,5),n=S.length;
  const s=E('section','dom');s.id='dom-'+d.id;s.style.setProperty('--c',d.c);
  s.innerHTML=`<div class="rain" data-n="2" data-c="${d.c},#f6efe4"></div><div class="wrap dm"><div class="tx rv"><span class="num">0${k+1}</span><h2>${d.t}</h2><p>${d.line}</p><button class="btn p">Voir les créations (${L2.length})</button></div>
- <div class="stack vf" role="button" tabindex="0" aria-label="Ouvrir les créations : ${d.t}">${S.map(it=>`<span class="sc"><img src="${thumb(it)}" alt="" loading="lazy" decoding="async"${it.type==='mp4'?` data-v="${V+it.src}.mp4" onerror="vf(this)"`:''}>${it.type==='img'?'':'<i class="pl"></i>'}<b>${it.title}</b></span>`).join('')}<span class="hint">Touchez pour voir nos créations</span></div></div>`;
+ <div class="stack vf" role="button" tabindex="0" aria-label="Ouvrir les créations : ${d.t}">${S.map(it=>`<span class="sc"><img src="${thumb(it)}" alt="" loading="lazy" decoding="async"${it.type==='mp4'?` data-v="${V+it.src}.mp4" onerror="vf(this)"`:it.type==='yt'?`${it.short?' class="sh"':''} onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/${it.yt}/hqdefault.jpg'"`:''}>${it.type==='img'?'':'<i class="pl"></i>'}<b>${it.title}</b></span>`).join('')}<span class="hint">Touchez pour voir nos créations</span></div></div>`;
  const st=$('.stack',s),cs=[...st.querySelectorAll('.sc')];let top=0,hov=0,vis=0;
  const lay=()=>cs.forEach((c,j)=>{const q=(j-top+n)%n;c.style.setProperty('--p',q);c.classList.toggle('h',q>3)});lay();
  const op=e=>{e.stopPropagation();openLB(d,d.items.indexOf(S[top]),st)};
  st.onclick=op;st.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op(e)}};$('.btn',s).onclick=op;
  st.onmouseenter=()=>hov=1;st.onmouseleave=()=>hov=0;
- new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!hlsReq&&!document.createElement('video').canPlayType('application/vnd.apple.mpegurl')){hlsReq=1;loadHls(()=>{})}}).observe(st);
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!hlsReq){hlsReq=1;ytApi(()=>{})}}).observe(st);
  if(!RM&&n>1)setInterval(()=>{if(vis&&!hov&&!cur&&Date.now()-lastScroll>600){top=(top+1)%n;lay()}},4200);
  box.append(s)});
 // Pluie d'éléments (cinéma, son, joie) : icônes SVG qui tombent doucement
@@ -365,11 +382,21 @@ const list=()=>cur.items.filter(i=>i.type!=='link');
 function openLB(d,k,t){document.body.classList.add('lbo');document.querySelectorAll('.col video').forEach(v=>v.pause());cur=d;idx=Math.max(0,list().indexOf(d.items[k]));trig=t;lb.hidden=false;requestAnimationFrame(()=>lb.classList.add('on'));
  document.querySelectorAll('body>:not(#lb)').forEach(e=>e.inert=true);document.body.style.overflow='hidden';show(1);$('.x',lb).focus();
  if(!tipDone&&list().length>1){tip.lastElementChild.textContent=matchMedia('(pointer:coarse)').matches?'Tirez vers le haut pour défiler':'Molette ou flèches ↑ ↓ pour défiler';tip.classList.remove('sh');void tip.offsetWidth;tip.classList.add('sh')}}
-function clear(){clearInterval(ytT);if(ytp){try{ytp.destroy()}catch(e){}ytp=null}const o=$('.it',st);if(o){const v=o.querySelector('video');if(v){if(v._h)v._h.destroy();v.pause();v.removeAttribute('src');v.load()}o.remove()}}
-let ytp,ytT;
+function clear(){clearInterval(ytT);const o=$('.it:not(#ytw)',st);if(o){const v=o.querySelector('video');if(v){if(v._h)v._h.destroy();v.pause();v.removeAttribute('src');v.load()}o.remove()}}
+let ytp,ytT,ytCur;
 function ytApi(cb){if(window.YT&&YT.Player)return cb();const q=window._yq=window._yq||[];q.push(cb);if(q.length>1)return;const s=E('script');s.src='https://www.youtube.com/iframe_api';document.head.append(s);window.onYouTubeIframeAPIReady=()=>q.splice(0).forEach(f=>f())}
-// YouTube : lecture auto, puis passage à la vidéo suivante juste avant la fin (avant les suggestions) ; fermeture après la dernière
-function ytStart(box,it){const adv=()=>{clearInterval(ytT);if(!go(1))close()};ytApi(()=>{if(!box.isConnected)return;ytp=new YT.Player(box,{host:'https://www.youtube-nocookie.com',videoId:it.yt,playerVars:{autoplay:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>e.target.playVideo(),onStateChange:e=>{if(e.data===0)adv();if(e.data===1){clearInterval(ytT);ytT=setInterval(()=>{try{const d=ytp.getDuration(),t=ytp.getCurrentTime();if(d>0&&d-t<.7)adv()}catch(_){}},300)}}}})})}
+// YouTube : UN SEUL lecteur reste en place pendant toute l'ouverture de la fenêtre ; les vidéos suivantes sont chargées dedans (loadVideoById).
+// C'est ce qui permet l'enchaînement automatique même sur iPhone, qui bloque la lecture auto d'un nouveau lecteur mais pas celle d'un lecteur déjà lancé par le visiteur.
+// Passage à la suivante juste avant la fin (avant les suggestions) ; fermeture après la dernière.
+let ytLast=0;
+function ytAdv(){if(Date.now()-ytLast<1500)return;ytLast=Date.now();clearInterval(ytT);if(!go(1))close()}
+function ytSet(p,it){try{p.getIframe().className=it.short?'v':''}catch(_){}}
+function ytPlay(it,dir){ytCur=it;let w=$('#ytw');if(!w){w=E('div','it');w.id='ytw';w.innerHTML='<div id="ytb"></div>';st.prepend(w)}
+ w.className='it';void w.offsetWidth;w.className='it '+(dir<0?'d':'u');w.style.display='grid';
+ if(ytp){if(ytp.loadVideoById){ytSet(ytp,it);ytp.loadVideoById(it.yt)}return}
+ ytApi(()=>{if(ytp||!cur||!$('#ytb'))return;ytp=new YT.Player('ytb',{host:'https://www.youtube-nocookie.com',playerVars:{autoplay:1,rel:0,playsinline:1,iv_load_policy:3},events:{onReady:e=>{if(!ytCur)return;ytSet(e.target,ytCur);e.target.loadVideoById(ytCur.yt)},onStateChange:e=>{if(!ytCur)return;if(e.data===0)ytAdv();if(e.data===1){clearInterval(ytT);ytT=setInterval(()=>{try{const d=ytp.getDuration(),t=ytp.getCurrentTime();if(d>0&&d-t<.7)ytAdv()}catch(_){}},300)}}}})})}
+function ytHide(){clearInterval(ytT);ytCur=null;const w=$('#ytw');if(w)w.style.display='none';if(ytp&&ytp.pauseVideo){try{ytp.pauseVideo()}catch(_){}}}
+function ytKill(){clearInterval(ytT);ytCur=null;if(ytp){try{ytp.destroy()}catch(e){}ytp=null}const w=$('#ytw');if(w)w.remove()}
 let hlsReq=0;
 const tryPlay=v=>v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})});
 function loadHls(cb){if(window.Hls)return cb();const s=E('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1.5.7/dist/hls.min.js';s.onload=()=>cb();s.onerror=()=>cb(1);document.head.append(s)}
@@ -380,16 +407,16 @@ function startVid(v,it){const mp4=()=>{v.src=V+it.src+'.mp4';tryPlay(v)},m3=V+'h
  loadHls(e=>{if(!v.isConnected)return;if(e||!window.Hls||!Hls.isSupported())return mp4();const h=new Hls({abrEwmaDefaultEstimate:300000,abrBandWidthFactor:.8,abrBandWidthUpFactor:.6,capLevelToPlayerSize:true,maxBufferLength:20,maxMaxBufferLength:40,backBufferLength:10});v._h=h;h.loadSource(m3);h.attachMedia(v);h.on(Hls.Events.MANIFEST_PARSED,()=>{h.nextLoadLevel=h.levels.reduce((m,l,i,a)=>l.bitrate<a[m].bitrate?i:m,0);tryPlay(v)});h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal){h.destroy();v._h=null;mp4()}})})}
 function show(dir){clear();const it=list()[idx],w=E('div','it '+(dir<0?'d':'u'));
  if(it.type==='img'){w.innerHTML=`<img src="${P}t/${it.src}.webp" alt="${it.title}">`;const im=w.firstChild,f=new Image();f.onload=()=>{im.src=f.src};f.src=P+it.src+'.webp'}
- else if(it.type==='yt'){w.innerHTML='<div id="ytb"></div>'}
+ else if(it.type==='yt'){}
  else{const v=E('video');v.controls=v.autoplay=v.playsInline=true;v.preload='metadata';v.poster=P+it.src+'-poster.webp';v.setAttribute('aria-label',it.title);w.append(v);
   startVid(v,it);v.onended=()=>{if(!go(1))close()};}
- st.prepend(w);if(it.type==='yt')ytStart($('#ytb',w),it);
+ if(it.type==='yt')ytPlay(it,dir);else{ytHide();st.prepend(w)}
  $('#cnt').textContent=String(idx+1).padStart(2,'0')+' / '+String(list().length).padStart(2,'0');
  likeUI(it);$('#id').textContent=cur.t;$('#it').textContent=it.title;$('#ix').textContent=it.desc||'';
  history.replaceState(null,'','#'+slug(cur,it));
  const n=list()[idx+1];if(n&&n.type!=='yt')new Image().src=n.type==='img'?P+'t/'+n.src+'.webp':P+n.src+'-poster.webp'}
 function go(d){const n=idx+d;if(n<0||n>=list().length)return false;idx=n;tipDone=1;tip.classList.remove('sh');show(d);return true}
-function close(){document.body.classList.remove('lbo');document.querySelectorAll('.col video').forEach(v=>v.play().catch(()=>{}));clear();tip.classList.remove('sh');lb.classList.remove('on');setTimeout(()=>{lb.hidden=true},350);document.querySelectorAll('body>:not(#lb)').forEach(e=>e.inert=false);document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search);cur=null;trig&&trig.focus()}
+function close(){document.body.classList.remove('lbo');document.querySelectorAll('.col video').forEach(v=>v.play().catch(()=>{}));clear();ytKill();tip.classList.remove('sh');lb.classList.remove('on');setTimeout(()=>{lb.hidden=true},350);document.querySelectorAll('body>:not(#lb)').forEach(e=>e.inert=false);document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search);cur=null;trig&&trig.focus()}
 $('.x',lb).onclick=close;$('#ic').onclick=()=>close();lb.querySelectorAll('.nv button').forEach(b=>b.onclick=()=>go(+b.dataset.d));
 lb.addEventListener('click',e=>{if(e.target===st||e.target===lb)close()});
 addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')close();else if(e.key==='ArrowDown'||e.key==='ArrowRight')go(1);else if(e.key==='ArrowUp'||e.key==='ArrowLeft')go(-1);else if(e.key==='l'||e.key==='L')toggleLike();
