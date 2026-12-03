@@ -17,8 +17,8 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="theme-color" content="#150c14">
 <link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png"><link rel="icon" type="image/png" sizes="512x512" href="assets/img/favicon-512.png"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.youtube.com"><link rel="preconnect" href="https://i.ytimg.com">
-<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="dns-prefetch" href="https://i.ytimg.com">
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Antonio:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet"></noscript>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/#org", "name": "Kiko Cré'art", "url": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/", "logo": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/assets/img/favicon-512.png", "image": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/assets/img/og.jpg", "description": "Structure créative spécialisée dans la communication, la production audiovisuelle et la valorisation des marques, entreprises et événements.", "email": "kikocreart@gmail.com", "telephone": "+2290161151555", "contactPoint": {"@type": "ContactPoint", "telephone": "+2290161151555", "email": "kikocreart@gmail.com", "contactType": "customer service", "availableLanguage": "fr"}, "sameAs": ["https://www.facebook.com/share/1LWPQDMPuC/", "https://www.tiktok.com/@kiko.creart", "https://www.youtube.com/@kikocreart", "https://www.instagram.com/kikocreart.61151555"]}, {"@type": "WebSite", "url": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/", "name": "Kiko Cré'art", "inLanguage": "fr", "publisher": {"@id": "https://simplixtechgroup-cmyk.github.io/kiko-cre-art/#org"}}]}</script>
 <style>
 :root{--ink:#150c14;--plum:#241322;--cream:#f3e8d6;--gold:#fbb02e;--coral:#ff5a3c;--fg:#f6efe4;--mut:#c2b6ab;--line:rgba(246,239,228,.14);--d:'Antonio','Arial Narrow',sans-serif;--s:'Manrope',system-ui,sans-serif;--ez:cubic-bezier(.2,.8,.2,1)}
@@ -174,6 +174,9 @@ footer{position:relative;z-index:1}
 /* Couche transparente au-dessus de la vidéo YouTube : capte le glissement (l'iframe garde sinon tous les gestes) */
 #sw{position:absolute;z-index:3;display:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 #lb.yt #sw{display:block}
+/* Indicateur de chargement pendant que la vidéo démarre */
+#sp{position:absolute;z-index:2;left:50%;top:45%;width:44px;height:44px;margin:-22px 0 0 -22px;border:4px solid rgba(246,239,228,.2);border-top-color:var(--gold);border-radius:50%;animation:spn .8s linear infinite;display:none;pointer-events:none}
+#lb.ld #sp{display:block}@keyframes spn{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -239,7 +242,7 @@ footer{position:relative;z-index:1}
 <footer><div class="wrap"><img src="assets/img/kiko-creart-original-blanc.webp" alt="Kiko Cré'art" loading="lazy"><span>© <span id="yr"></span> Kiko Cré'art · Chaque projet est une histoire à raconter.</span><a class="btn p" id="fe" href="mailto:kikocreart@gmail.com">kikocreart@gmail.com</a></div></footer>
 
 <div id="lb" role="dialog" aria-modal="true" aria-label="Lecteur de créations" hidden>
-<div id="st"></div><div id="sw" aria-hidden="true"></div><span id="cnt"></span><button class="x" aria-label="Fermer (Échap)">✕</button>
+<div id="st"></div><div id="sw" aria-hidden="true"></div><div id="sp" aria-hidden="true"></div><span id="cnt"></span><button class="x" aria-label="Fermer (Échap)">✕</button>
 <div class="nv"><button data-d="-1" aria-label="Précédent">↑</button><button data-d="1" aria-label="Suivant">↓</button></div>
 <div id="lkw"><button id="lk" aria-pressed="false" aria-label="J'aime"><svg viewBox="0 0 24 24"><use href="#s-heart"/></svg></button><b id="lkn">1 000</b><span id="lkh">Cliquez pour aimer</span><button id="shb" aria-label="Partager"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg></button></div>
 <span id="tst" role="status" hidden></span>
@@ -313,7 +316,7 @@ const MARQUEE=['Production audiovisuelle','Reportage','Identité visuelle','Comm
 
 const $=(s,r=document)=>r.querySelector(s),E=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let cur=null,idx=0,trig=null,busy=0,tipDone=0,hlsReq=0,closeT=0,lastScroll=0;
+let cur=null,idx=0,trig=null,busy=0,tipDone=0,hlsReq=0,closeT=0,lastScroll=0,lastAt=0,pushed=0,ytFB=0;
 const thumb=i=>i.type==='img'?P+'t/'+i.src+'.webp':i.type==='mp4'?P+i.src+'-poster.webp':'https://i.ytimg.com/vi/'+i.yt+'/'+(i.short?'hqdefault':'maxresdefault')+'.jpg';
 function vf(i){const v=E('video');v.muted=v.playsInline=true;v.preload='metadata';v.src=i.dataset.v+'#t=1.5';v.setAttribute('aria-hidden','true');i.replaceWith(v)}
 const slug=(d,i)=>'video-'+d.id+'-'+i.id;
@@ -324,10 +327,13 @@ $('#fm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),t="Bonjo
 const nv=$('#nv'),mb=$('#mb');mb.onclick=()=>mb.setAttribute('aria-expanded',nv.classList.toggle('o'));nv.onclick=()=>{nv.classList.remove('o');mb.setAttribute('aria-expanded',false)};
 // Hero : titre animé, collage, marquee, timecode
 $('#h1').innerHTML=$('#h1').textContent.split(' ').map((w,i,a)=>`<span class="w${i>=a.length-1?' a':''}"><span style="--i:${i}">${w}</span></span>`).join(' ');
+// Mode léger : mobiles, écrans tactiles, économie de données => aucune vidéo de fond, moins de colonnes, moins d'images
+const CN=navigator.connection,LITE=innerWidth<1000||matchMedia('(pointer:coarse)').matches||!!(CN&&(CN.saveData||/2g/.test(CN.effectiveType))),NC=innerWidth<760?2:5;
 const tile=n=>{const v=n.startsWith('V:');if(v)return`<video data-s="${V+n.slice(2)}.mp4" muted loop playsinline preload="none" style="aspect-ratio:3/4"></video>`;const d=DIMS[n]||[4,5];return`<img src="${P}t/${n}.webp" alt="" decoding="async" style="aspect-ratio:${d[0]}/${d[1]}">`};
-$('#cols').innerHTML=[0,1,2,3,4].map(c=>{const h=HERO.filter((_,i)=>i%5===c).map(tile).join('');return`<div class="col" style="--t:${[40,52,36,58,45][c]}s"><div class="g">${h}</div><div class="g">${h}</div></div>`}).join('');
+const HI=HERO.filter(n=>!(LITE&&n.startsWith('V:'))).slice(0,NC===2?8:HERO.length);
+$('#cols').innerHTML=[...Array(NC).keys()].map(c=>{const h=HI.filter((_,i)=>i%NC===c).map(tile).join('');return`<div class="col" style="--t:${[40,52,36,58,45][c]}s"><div class="g">${h}</div><div class="g">${h}</div></div>`}).join('');
 $('#mq').innerHTML=(MARQUEE.map(m=>`<span>${m}</span>`).join('')).repeat(4);
-if(!RM){addEventListener('load',()=>document.querySelectorAll('.col video').forEach(v=>{const c=navigator.connection;if(innerWidth<760||(c&&(c.saveData||/2g/.test(c.effectiveType))))return;v.src=v.dataset.s;v.play().catch(()=>{})}));
+if(!RM){if(!LITE)addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.col video').forEach(v=>{v.src=v.dataset.s;v.play().catch(()=>{})}),1500));
  const t0=Date.now(),tc=$('#tc'),p=n=>String(n).padStart(2,'0');setInterval(()=>{const t=Date.now()-t0,f=Math.floor(t%1000/40);tc.textContent='REC '+p(Math.floor(t/36e5))+':'+p(Math.floor(t/6e4)%60)+':'+p(Math.floor(t/1e3)%60)+':'+p(f)},80)}
 // Savoir-faire
 $('#sf').innerHTML=DOMAINS.map((d,k)=>`<a class="row" href="#dom-${d.id}"><b>0${k+1}</b><h3>${d.t}</h3><span>${d.line}</span><i>→</i></a>`).join('');
@@ -343,8 +349,7 @@ DOMAINS.forEach((d,k)=>{
  const op=e=>{e.stopPropagation();openLB(d,d.items.indexOf(S[top]),st)};
  st.onclick=op;st.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op(e)}};$('.btn',s).onclick=op;
  st.onmouseenter=()=>hov=1;st.onmouseleave=()=>hov=0;
- new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!hlsReq){hlsReq=1;ytApi(()=>{})}}).observe(st);
- if(!RM&&n>1)setInterval(()=>{if(vis&&!hov&&!cur&&Date.now()-lastScroll>600){top=(top+1)%n;lay()}},4200);
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;if(vis&&!hlsReq){hlsReq=1;if(!(CN&&CN.saveData))(window.requestIdleCallback?f=>requestIdleCallback(f,{timeout:5000}):f=>setTimeout(f,3000))(()=>ytApi(()=>{}))}}).observe(st);
  box.append(s)});
 // Pluie d'éléments (cinéma, son, joie) : icônes SVG qui tombent doucement
 const IC=['play','cam','mic','clap','note','headphones','wave','photo','pixel','image','pen','chat','frame','spark','star','heart'],FL=['play','star','heart','spark','pixel'],rn=[...document.querySelectorAll('.rain')];
@@ -389,6 +394,7 @@ const sw=$('#sw');let swT;
 const list=()=>cur.items.filter(i=>i.type!=='link');
 function openLB(d,k,t){
  clearTimeout(closeT);
+ if(!pushed){pushed=1;try{history.pushState({kiko:1},'',location.href)}catch(_){}}
  document.body.classList.add('lbo');
  document.querySelectorAll('.col video').forEach(v=>v.pause());
  cur=d;idx=Math.max(0,list().indexOf(d.items[k]));trig=t;
@@ -413,8 +419,9 @@ addEventListener('resize',ytLayer);
 // Un toucher sur la vidéo = lecture / pause ; double toucher = j'aime
 sw.onclick=()=>{if(!ytp||!ytp.getPlayerState)return;try{ytp.getPlayerState()===1?ytp.pauseVideo():ytp.playVideo()}catch(_){}};
 sw.ondblclick=toggleLike;
+function ytFail(it,skip){clearTimeout(ytFB);lb.classList.remove('ld');if(skip){ytAdv();return}const t=$('#tst');t.innerHTML='<a href="https://youtu.be/'+it.yt+'" target="_blank" rel="noopener" style="color:inherit">Chargement lent · Ouvrir sur YouTube</a>';t.hidden=false;setTimeout(()=>t.hidden=true,7000)}
 function ytPlay(it,dir){
- ytCur=it;let w=$('#ytw');
+ ytCur=it;clearTimeout(ytFB);ytFB=setTimeout(()=>{if(cur&&ytCur===it)ytFail(it,0)},10000);let w=$('#ytw');
  if(!w){w=E('div','it');w.id='ytw';w.innerHTML='<div id="ytb"></div>';st.prepend(w)}
  w.className='it';void w.offsetWidth;w.className='it '+(dir<0?'d':'u');w.style.display='grid';
  if(ytp){if(ytp.loadVideoById){ytSet(ytp,it);ytp.loadVideoById(it.yt)}return}
@@ -427,6 +434,7 @@ function ytPlay(it,dir){
    videoId:it.yt,
    playerVars:pv,
    events:{
+    onError:()=>{if(ytCur)ytFail(ytCur,1)},
     onReady:e=>{
      if(!ytCur)return;
      ytSet(e.target,ytCur);
@@ -437,6 +445,7 @@ function ytPlay(it,dir){
     onStateChange:e=>{
      if(!ytCur)return;
      if(e.data===0)ytAdv();
+     if(e.data===1||e.data===2||e.data===5){lb.classList.remove('ld');clearTimeout(ytFB)}
      if(e.data===1){
       clearInterval(ytT);
       ytT=setInterval(()=>{try{const d=ytp.getDuration(),t=ytp.getCurrentTime();if(d>0&&d-t<.7)ytAdv()}catch(_){}},300);
@@ -457,38 +466,44 @@ function startVid(v,it){const mp4=()=>{v.src=V+it.src+'.mp4';tryPlay(v)},m3=V+'h
 function show(dir){clear();const it=list()[idx],w=E('div','it '+(dir<0?'d':'u'));
  if(it.type==='img'){w.innerHTML=`<img src="${P}t/${it.src}.webp" alt="${it.title}">`;const im=w.firstChild,f=new Image();f.onload=()=>{im.src=f.src};f.src=P+it.src+'.webp'}
  else if(it.type==='yt'){}
- else{const v=E('video');v.controls=v.autoplay=v.playsInline=true;v.preload='metadata';v.poster=P+it.src+'-poster.webp';v.setAttribute('aria-label',it.title);w.append(v);
+ else{const v=E('video');v.controls=v.autoplay=v.playsInline=true;v.preload='metadata';v.poster=P+it.src+'-poster.webp';v.setAttribute('aria-label',it.title);v.addEventListener('playing',()=>lb.classList.remove('ld'));w.append(v);
   startVid(v,it);v.onended=()=>{if(!go(1))close()};}
- lb.classList.toggle('yt',it.type==='yt');
+ lb.classList.toggle('yt',it.type==='yt');lb.classList.toggle('ld',it.type!=='img');lastAt=Date.now();
  if(it.type==='yt'){sw.style.cssText='left:0;right:0;top:60px;height:50%';ytPlay(it,dir);clearTimeout(swT);swT=setTimeout(ytLayer,650)}else{ytHide();st.prepend(w)}
  $('#cnt').textContent=String(idx+1).padStart(2,'0')+' / '+String(list().length).padStart(2,'0');
  likeUI(it);$('#id').textContent=cur.t;$('#it').textContent=it.title;$('#ix').textContent=it.desc||'';
  history.replaceState(null,'','#'+slug(cur,it));
  const n=list()[idx+1];if(n&&n.type!=='yt')new Image().src=n.type==='img'?P+'t/'+n.src+'.webp':P+n.src+'-poster.webp'}
+// Défilement vers l'avant : sur la dernière création, un nouveau geste volontaire ferme la fenêtre (ms = délai anti-geste involontaire)
+function nxt(ms){if(!go(1)&&Date.now()-lastAt>ms)close()}
 function go(d){const n=idx+d;if(n<0||n>=list().length)return false;idx=n;tipDone=1;tip.classList.remove('sh');show(d);return true}
-function close(){
+function close(fromPop){
+ const wasP=pushed;pushed=0;
  document.body.classList.remove('lbo');
  document.querySelectorAll('.col video').forEach(v=>v.play().catch(()=>{}));
- clear();ytKill();tip.classList.remove('sh');lb.classList.remove('on','yt');
- clearTimeout(closeT);clearTimeout(swT);
+ clear();ytKill();tip.classList.remove('sh');lb.classList.remove('on','yt','ld');
+ clearTimeout(closeT);clearTimeout(swT);clearTimeout(ytFB);
  closeT=setTimeout(()=>{if(!cur)lb.hidden=true},350);
  document.querySelectorAll('body>:not(#lb)').forEach(e=>e.inert=false);
  document.body.style.overflow='';
  history.replaceState(null,'',location.pathname+location.search);
  cur=null;trig&&trig.focus();
+ if(wasP&&!fromPop)try{history.back()}catch(_){}
 }
-$('.x',lb).onclick=close;$('#ic').onclick=()=>close();lb.querySelectorAll('.nv button').forEach(b=>b.onclick=()=>go(+b.dataset.d));
+$('.x',lb).onclick=()=>close();
+$('#ic').onclick=e=>{e.preventDefault();close(1);setTimeout(()=>$('#contact').scrollIntoView({behavior:RM?'auto':'smooth'}),60)};
+addEventListener('popstate',()=>{if(cur){pushed=0;close(1)}});lb.querySelectorAll('.nv button').forEach(b=>b.onclick=()=>go(+b.dataset.d));
 lb.addEventListener('click',e=>{if(e.target===st||e.target===lb)close()});
 addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')close();else if(e.key==='ArrowDown'||e.key==='ArrowRight')go(1);else if(e.key==='ArrowUp'||e.key==='ArrowLeft')go(-1);else if(e.key==='l'||e.key==='L')toggleLike();
  else if(e.key==='Tab'){const f=[...lb.querySelectorAll('button:not([hidden]),a,iframe,video')],a=f.indexOf(document.activeElement);if(e.shiftKey&&a<=0){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&a===f.length-1){e.preventDefault();f[0].focus()}}});
-st.addEventListener('dblclick',toggleLike);lb.addEventListener('wheel',e=>{if(busy||Math.abs(e.deltaY)<30)return;busy=1;go(e.deltaY>0?1:-1);setTimeout(()=>busy=0,700)},{passive:true});
+st.addEventListener('dblclick',toggleLike);lb.addEventListener('wheel',e=>{if(busy||Math.abs(e.deltaY)<30)return;busy=1;if(e.deltaY>0)nxt(1200);else go(-1);setTimeout(()=>busy=0,700)},{passive:true});
 // Gestes tactiles : il faut un glissement franchement vertical
 let y0=null,x0=0;
 lb.addEventListener('touchstart',e=>{if(e.touches.length!==1){y0=null;return}y0=e.touches[0].clientY;x0=e.touches[0].clientX},{passive:true});
 lb.addEventListener('touchcancel',()=>{y0=null},{passive:true});
 lb.addEventListener('touchend',e=>{if(y0===null)return;const t=e.changedTouches[0],dy=t.clientY-y0,dx=t.clientX-x0;y0=null;
  if(Math.abs(dy)<50||Math.abs(dy)<Math.abs(dx)*1.2)return;
- if(dy<0)go(1);else if(!go(-1))close()});
+ if(dy<0)nxt(450);else if(!go(-1))close()});
 // Lien profond
 (function(){const h=location.hash.slice(1);if(!h.startsWith('video-'))return;for(const d of DOMAINS){const k=d.items.findIndex(i=>slug(d,i)===h&&i.type!=='link');if(k>-1){openLB(d,k,$('#dom-'+d.id+' .stack'));return}}})();
 </script>
