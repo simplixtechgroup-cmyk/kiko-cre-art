@@ -306,9 +306,6 @@ const DOMAINS=[
  items:[1,2,3,4,5,6].map(n=>I('carousel-1-0'+n,'Carrousel réseaux sociaux · '+n)).concat([I('eig-booster-2025','EIG Booster 2025'),I('enfant-en-cuisine-2-1','Enfant en cuisine'),I('img-1818','Ne zoomez pas !'),I('img-1937','Bon lundi · Le conseil de Kiko'),I('img-1942','Citation du jour'),I('img-1968','Happy New Month'),I('logos-rubriques-1','Pourquoi ça ? · 1'),I('logos-rubriques-2','Pourquoi ça ? · 2'),I('logos-rubriques-3','Pourquoi ça ? · 3'),I('logos-rubriques-4','Pourquoi ça ? · 4'),I('le-saviez-vous-kiko-creart-owl','Le saviez-vous ?')])},
 {id:'communication',c:'#f06a8d',t:'Communication et promotion',line:'Mise en lumière des PME, des produits, des services et des événements.',
  items:[
-  Y('https://youtube.com/shorts/yysZfWr-fGQ','Le Brunch des livrovores, 3e édition','0:43'),
-  Y('https://youtube.com/shorts/u7-8WS-2tfM','Night of Glory 2026 (Raph Sax)','0:58'),
-  Y('https://youtube.com/shorts/vttYDEctVo8','Night of Glory 2026 (Jubalê)','1:55'),
   Y('https://youtube.com/shorts/4lK-TuwtV04','',''),
   Y('https://youtube.com/shorts/BFegSYCrJHc','Pourquoi ça ?',''),
   Y('https://youtube.com/shorts/qBjvWlrVyEc','Oasis Juice (Jus de tamarin)','0:16'),
@@ -332,7 +329,7 @@ const HERO=['sommet-de-la-jeunesse-2026-1','V:hero-a','carousel-1-03','master-cl
 const MARQUEE=['Production audiovisuelle','Reportage','Identité visuelle','Communication','Contenus digitaux'];
 /* ============ FIN DES DONNÉES ============ */
 // Classement par poids, du plus léger au plus lourd.
-// 1) dans chaque catégorie : photos d'abord (0), puis vidéos par durée croissante ; mettre 99999 pour les photos afin de les placer après les vidéos.
+// 1) dans chaque catégorie : vidéos d'abord par durée croissante, puis photos (99999).
 // 2) entre catégories : les plus rapides à démarrer en premier (durée moyenne des vidéos ; 0 = catégorie de photos seulement).
 const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===2&&!a.some(isNaN)?a[0]*60+a[1]:9999},WT=i=>i.type==='img'?99999:sec(i.dur);
 DOMAINS.forEach(d=>d.items.sort((a,b)=>WT(a)-WT(b)));
