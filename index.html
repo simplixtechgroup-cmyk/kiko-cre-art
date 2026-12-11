@@ -334,7 +334,7 @@ const MARQUEE=['Production audiovisuelle','Reportage','Identité visuelle','Comm
 // Classement par poids, du plus léger au plus lourd.
 // 1) dans chaque catégorie : photos d'abord (0), puis vidéos par durée croissante ; mettre 99999 pour les photos afin de les placer après les vidéos.
 // 2) entre catégories : les plus rapides à démarrer en premier (durée moyenne des vidéos ; 0 = catégorie de photos seulement).
-const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===2&&!a.some(isNaN)?a[0]*60+a[1]:9999},WT=i=>i.type==='img'?0:sec(i.dur);
+const sec=t=>{const a=String(t||'').split(':').map(Number);return a.length===2&&!a.some(isNaN)?a[0]*60+a[1]:9999},WT=i=>i.type==='img'?99999:sec(i.dur);
 DOMAINS.forEach(d=>d.items.sort((a,b)=>WT(a)-WT(b)));
 const CW=d=>{const v=d.items.filter(i=>i.type!=='img');return v.length?v.reduce((a,i)=>a+WT(i),0)/v.length:0};
 DOMAINS.sort((a,b)=>CW(a)-CW(b));
